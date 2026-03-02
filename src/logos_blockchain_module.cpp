@@ -40,13 +40,6 @@ namespace environment {
     // - Modifies the environment variable LOGOS_BLOCKCHAIN_CIRCUITS.
     // - Terminates the program if no valid circuits directory is found.
     void setupCircuitsPath(const LogosAPI& logosApi) {
-        // If Environment Variable is set, respect it
-        const auto envVarPath = qEnvironmentVariable(LOGOS_BLOCKCHAIN_CIRCUITS);
-        if (!envVarPath.isEmpty() && isCircuitsPathValid(envVarPath)) {
-            qInfo() << "LOGOS_BLOCKCHAIN_CIRCUITS is already set to a valid path:" << envVarPath;
-            return;
-        }
-
         const QString modulePath = logosApi.property("modulePath").toString();
         const QDir moduleDir(modulePath);
 
