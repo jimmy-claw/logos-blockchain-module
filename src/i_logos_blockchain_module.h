@@ -25,6 +25,10 @@ public:
         const QString& optionalTipHex
     ) = 0;
     virtual QStringList wallet_get_known_addresses() = 0;
+
+    // Zone inscription
+    virtual QString zone_inscribe(const QString& channelIdHex, const QByteArray& data, const QString& signingKeyHex) = 0;
+    virtual QString zone_query_channel(const QString& channelIdHex, quint64 fromSlot, int limit) = 0;
 };
 
 #define ILogosBlockchainModule_iid "org.logos.ilogosblockchainmodule"

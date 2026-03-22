@@ -3,6 +3,8 @@
 #include <QByteArray>
 #include <QDir>
 #include <QVariant>
+#include <QJsonDocument>
+#include <QJsonObject>
 
 // Define static member
 LogosBlockchainModule* LogosBlockchainModule::s_instance = nullptr;
@@ -414,4 +416,28 @@ void LogosBlockchainModule::emitEvent(const QString& eventName, const QVariantLi
         return;
     }
     client->onEventResponse(this, eventName, data);
+}
+
+QString LogosBlockchainModule::zone_inscribe(const QString& channelIdHex, const QByteArray& data, const QString& signingKeyHex) {
+    if (!node) { return QStringLiteral("Error: node not running"); }
+    const std::string nodeUrl = "http://localhost:8080";
+    char* result = ::zone_inscribe(
+        nodeUrl.c_str(), channelIdHex.toUtf8().constData(),
+        reinterpret_cast<const uint8_t*>(data.constData()), static_cast<size_t>(data.size()),
+        signingKeyHex.toUtf8().constData(), nullptr);
+    if (!result) return QStringLiteral("Error: zone_inscribe returned null");
+    QString id = QString::fromUtf8(result);
+    ::free_zone_inscribe_result(result);
+    return id;
+}
+
+QString LogosBlockchainModule::zone_query_channel(const QString& channelIdHex, quint64 fromSlot, int limit) {
+    const std::string nodeUrl = "http://localhost:8080";
+    char* result = ::zone_query_channel(
+        nodeUrl.c_str(), channelIdHex.toUtf8().constData(),
+        static_cast<uint64_t>(fromSlot), static_cast<size_t>(limit > 0 ? limit : 10));
+    if (!result) return QStringLiteral("[]");
+    QString json = QString::fromUtf8(result);
+    ::free_zone_query_result(result);
+    return json;
 }

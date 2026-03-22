@@ -47,6 +47,10 @@ public:
     );
     Q_INVOKABLE QStringList wallet_get_known_addresses() override;
 
+    // Zone inscription
+    Q_INVOKABLE QString zone_inscribe(const QString& channelIdHex, const QByteArray& data, const QString& signingKeyHex) override;
+    Q_INVOKABLE QString zone_query_channel(const QString& channelIdHex, quint64 fromSlot, int limit) override;
+
 signals:
     void eventResponse(const QString& eventName, const QVariantList& data);
 
