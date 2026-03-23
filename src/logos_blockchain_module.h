@@ -51,10 +51,14 @@ public:
     Q_INVOKABLE QString zone_inscribe(const QString& channelIdHex, const QString& data, const QString& signingKeyHex) override;
     Q_INVOKABLE QString zone_query_channel(const QString& channelIdHex, int fromSlot, int limit) override;
 
+    // Configuration
+    Q_INVOKABLE void set_node_url(const QString& url) override;
+
 signals:
     void eventResponse(const QString& eventName, const QVariantList& data);
 
 private:
+    std::string m_nodeUrl = "http://localhost:8080";
     LogosBlockchainNode* node = nullptr;
     LogosAPIClient* client = nullptr;
 
