@@ -418,11 +418,15 @@ void LogosBlockchainModule::emitEvent(const QString& eventName, const QVariantLi
     client->onEventResponse(this, eventName, data);
 }
 
+void LogosBlockchainModule::set_node_url(const QString& url) {
+    m_nodeUrl = url.toStdString();
+    qDebug() << "LogosBlockchainModule: node URL set to" << url;
+}
+
 QString LogosBlockchainModule::zone_inscribe(const QString& channelIdHex, const QString& data, const QString& signingKeyHex) {
     // Note: zone_inscribe calls the HTTP API directly, no local node required
-    const std::string nodeUrl = "http://localhost:8080";
     char* result = ::zone_inscribe(
-        nodeUrl.c_str(), channelIdHex.toUtf8().constData(),
+        m_nodeUrl.c_str(), channelIdHex.toUtf8().constData(),
         reinterpret_cast<const uint8_t*>(data.toUtf8().constData()), static_cast<size_t>(data.toUtf8().size()),
         signingKeyHex.toUtf8().constData(), nullptr);
     if (!result) return QStringLiteral("Error: zone_inscribe returned null");
@@ -433,9 +437,8 @@ QString LogosBlockchainModule::zone_inscribe(const QString& channelIdHex, const 
 
 QString LogosBlockchainModule::zone_query_channel(const QString& channelIdHex, int fromSlot, int limit) {
     qDebug() << "zone_query_channel: channel=" << channelIdHex << "from=" << fromSlot << "limit=" << limit;
-    const std::string nodeUrl = "http://localhost:8080";
     char* result = ::zone_query_channel(
-        nodeUrl.c_str(), channelIdHex.toUtf8().constData(),
+        m_nodeUrl.c_str(), channelIdHex.toUtf8().constData(),
         static_cast<uint64_t>(fromSlot), static_cast<size_t>(limit > 0 ? limit : 10));
     if (!result) return QStringLiteral("[]");
     QString json = QString::fromUtf8(result);

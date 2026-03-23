@@ -29,6 +29,9 @@ public:
     // Zone inscription
     virtual QString zone_inscribe(const QString& channelIdHex, const QString& data, const QString& signingKeyHex) = 0;
     virtual QString zone_query_channel(const QString& channelIdHex, int fromSlot, int limit) = 0;
+
+    // Configuration
+    virtual void set_node_url(const QString& url) = 0;
 };
 
 #define ILogosBlockchainModule_iid "org.logos.ilogosblockchainmodule"
